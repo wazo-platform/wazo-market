@@ -62,7 +62,7 @@ class WazoPlugin(Plugin):
             name=name,
             url='https://github.com/wazo-platform/{name}'.format(name=name),
         )
-        self.tag_filter = re.compile(r'^v[0-9.]+-[0-9.]+$').match
+        self.tag_filter = re.compile(r'^v[0-9.]+(-[0-9.]+)?$').match
 
 
 def _color(metadata):
@@ -78,45 +78,7 @@ def _color(metadata):
 
 
 plugin_defs = [
-    WazoPlugin('wazo-admin-ui-user'),
-    WazoPlugin('wazo-admin-ui-schedule'),
-    WazoPlugin('wazo-admin-ui-sound'),
-    WazoPlugin('wazo-admin-ui-line'),
-    WazoPlugin('wazo-admin-ui-funckey'),
-    WazoPlugin('wazo-admin-ui-group'),
-    WazoPlugin('wazo-admin-ui-conference'),
-    WazoPlugin('wazo-admin-ui-parking-lot'),
-    WazoPlugin('wazo-admin-ui-switchboard'),
-    WazoPlugin('wazo-admin-ui-voicemail'),
-    WazoPlugin('wazo-admin-ui-cdr'),
-    WazoPlugin('wazo-admin-ui-incall'),
-    WazoPlugin('wazo-admin-ui-outcall'),
-    WazoPlugin('wazo-admin-ui-paging'),
-    WazoPlugin('wazo-admin-ui-moh'),
-    WazoPlugin('wazo-admin-ui-trunk'),
-    WazoPlugin('wazo-admin-ui-extension'),
-    WazoPlugin('wazo-admin-ui-context'),
-    WazoPlugin('wazo-admin-ui-ivr'),
-    WazoPlugin('wazo-admin-ui-device'),
-    WazoPlugin('wazo-admin-ui-webhook'),
-    WazoPlugin('wazo-admin-ui-general-settings'),
-    WazoPlugin('wazo-admin-ui-call-permission'),
-    WazoPlugin('wazo-admin-ui-call-filter'),
-    #WazoPlugin('wazo-admin-ui-entity'),
-    Plugin('incrediblepbx', 'firewall',
-           'https://github.com/sboily/incrediblepbx-firewall'),
-    Plugin('incrediblepbx', 'pbxstatus',
-           'https://github.com/sboily/incrediblepbx-pbxstatus'),
-    Plugin('incrediblepbx', 'moh',
-           'https://github.com/sboily/incrediblepbx-moh'),
-    Plugin('sboily', 'confgend-driver-followme',
-           'https://github.com/sboily/wazo-confgend-driver-followme'),
-    Plugin('sboily', 'confgend-driver-pjsip',
-           'https://github.com/sboily/wazo-confgend-driver-pjsip'),
-    Plugin('loway', 'queuemetrics',
-           'https://github.com/sboily/wazo-plugind-queuemetrics-loway'),
-    Plugin('official', 'ngrok',
-           'https://github.com/sboily/wazo-plugind-ngrok'),
+    WazoPlugin('wazo-prometheus-exporter-plugin'),
 ]
 
 aggregate_root = {'items': []}
@@ -145,6 +107,10 @@ with tempfile.TemporaryDirectory() as repos_path:
         plugin['versions'] = []
         for tag in plugin_def.git_tags():
             metadata = plugin_def.metadata(tag.name)
+            # A release from another namespace is another plugin for wazo-plugind,
+            # e.g. the prometheus exporter's tags before 1.0.0
+            if metadata['namespace'] != plugin['namespace']:
+                continue
             metadata['tag_name'] = tag.name
             version = {
                 'version': metadata['version'],
